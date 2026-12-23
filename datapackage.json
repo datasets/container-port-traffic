@@ -322,7 +322,8 @@
               "type": "text",
               "align": "left",
               "dx": 6,
-              "fontWeight": 600
+              "fontWeight": 600,
+              "dy": -9
             },
             "encoding": {
               "text": {

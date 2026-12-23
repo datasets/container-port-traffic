@@ -1,0 +1,605 @@
+{
+  "name": "container-port-traffic",
+  "title": "Container Port Traffic by Country since 2010",
+  "description": "China's ports handled the equivalent of 300 million 20-foot containers in 2024, more than all the ports of Europe and the Americas combined. Shipping containers moved through the ports of 135 countries and territories each year since 2010.",
+  "keywords": [
+    "container port traffic by country",
+    "container port throughput",
+    "TEU by country",
+    "busiest container ports by country",
+    "shipping container statistics",
+    "China container traffic",
+    "world container traffic",
+    "Singapore container port traffic",
+    "Vietnam container ports",
+    "UNCTAD container port throughput"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-3.0",
+      "title": "Creative Commons Attribution 3.0 IGO (the IGO version of CC BY 3.0). Credit: UN Trade and Development Data Hub",
+      "path": "https://unctadstat.unctad.org/EN/About.html"
+    }
+  ],
+  "sources": [
+    {
+      "title": "UN Trade and Development (UNCTAD) Data Hub, Container port throughput, annual (US.ContPortThroughput), bulk download",
+      "path": "https://unctadstat-api.unctad.org/bulkdownload/US.ContPortThroughput/US_ContPortThroughput"
+    },
+    {
+      "title": "UNCTAD Data Hub: browse the same table",
+      "path": "https://unctadstat.unctad.org/datacentre/dataviewer/US.ContPortThroughput"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 480,
+    "gate": {
+      "resources": {
+        "by-country": {
+          "key": [
+            "country_code",
+            "year"
+          ],
+          "dateField": "year",
+          "minRows": 1900
+        },
+        "world-and-regions": {
+          "key": "year",
+          "dateField": "year",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "by-country",
+      "path": "data/by-country.csv",
+      "title": "Containers handled by each country's ports every year since 2010",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country_code",
+          "year"
+        ],
+        "missingValues": [
+          ""
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or territory. Hong Kong and Taiwan are listed apart from China, and Puerto Rico and Guam apart from the United States."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Three-letter ISO country code (ANT is the former Netherlands Antilles, 2010 only)."
+          },
+          {
+            "name": "teu",
+            "type": "integer",
+            "description": "Containers loaded or unloaded at the country's ports during the year, in 20-foot units (TEU): a 40-foot container counts as two. Blank where UNCTAD publishes no figure."
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "description": "Estimated, Revised by more than 20% since the previous release, or Not published by UNCTAD. Blank for all other figures."
+          }
+        ]
+      }
+    },
+    {
+      "name": "world-and-regions",
+      "path": "data/world-and-regions.csv",
+      "title": "World and regional totals, and China's share, every year since 2010",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year."
+          },
+          {
+            "name": "world",
+            "type": "integer",
+            "description": "World total published by UNCTAD, in 20-foot units (TEU). It includes ports in countries whose own figure is not published."
+          },
+          {
+            "name": "africa",
+            "type": "integer",
+            "description": "Containers handled by the ports of Africa, in 20-foot units (TEU)."
+          },
+          {
+            "name": "americas",
+            "type": "integer",
+            "description": "Containers handled by the ports of North, Central and South America and the Caribbean, in 20-foot units (TEU)."
+          },
+          {
+            "name": "asia",
+            "type": "integer",
+            "description": "Containers handled by the ports of Asia, including China, the Middle East and Turkey, in 20-foot units (TEU)."
+          },
+          {
+            "name": "europe",
+            "type": "integer",
+            "description": "Containers handled by the ports of Europe, including Russia, in 20-foot units (TEU)."
+          },
+          {
+            "name": "oceania",
+            "type": "integer",
+            "description": "Containers handled by the ports of Oceania, in 20-foot units (TEU)."
+          },
+          {
+            "name": "china",
+            "type": "integer",
+            "description": "Containers handled by the ports of China, without Hong Kong and Taiwan, in 20-foot units (TEU). Already counted in asia."
+          },
+          {
+            "name": "china_share_percent",
+            "type": "number",
+            "description": "China as a percentage of the world total. Calculated by DataHub."
+          },
+          {
+            "name": "countries_with_figures",
+            "type": "integer",
+            "description": "Number of countries and territories with a published figure in that year. Counted by DataHub."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "china-europe-americas",
+      "title": "China's ports passed Europe and the Americas combined in 2017 and were 50 million containers ahead by 2024",
+      "description": "Containers loaded or unloaded at ports each year, in 20-foot units. China excludes Hong Kong and Taiwan.",
+      "resources": [
+        "world-and-regions"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.china) / 1e6",
+            "as": "China"
+          },
+          {
+            "calculate": "(toNumber(datum.europe) + toNumber(datum.americas)) / 1e6",
+            "as": "Europe and the Americas"
+          },
+          {
+            "fold": [
+              "China",
+              "Europe and the Americas"
+            ],
+            "as": [
+              "name",
+              "m"
+            ]
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              },
+              {
+                "op": "min",
+                "field": "yr",
+                "as": "first"
+              }
+            ],
+            "groupby": [
+              "name"
+            ]
+          },
+          {
+            "calculate": "(datum.name == 'China' ? 'China ' : 'Europe + Americas ') + format(datum.m, '.0f')",
+            "as": "label"
+          },
+          {
+            "calculate": "format(datum.m, '.0f')",
+            "as": "start"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "scale": {
+              "nice": false
+            },
+            "axis": {
+              "title": "Year",
+              "format": "d",
+              "values": [
+                2010,
+                2012,
+                2014,
+                2016,
+                2018,
+                2020,
+                2022,
+                2024
+              ],
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "m",
+            "type": "quantitative",
+            "scale": {
+              "domainMin": 0,
+              "domainMax": 320,
+              "nice": false
+            },
+            "axis": {
+              "title": "Containers handled (millions of 20-foot units)",
+              "values": [
+                0,
+                50,
+                100,
+                150,
+                200,
+                250,
+                300
+              ]
+            }
+          },
+          "color": {
+            "field": "name",
+            "type": "nominal",
+            "legend": null,
+            "scale": {
+              "domain": [
+                "China",
+                "Europe and the Americas"
+              ],
+              "range": [
+                "#111827",
+                "#8b929d"
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.4
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "name",
+                  "title": "Ports of"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "m",
+                  "title": "Millions of 20-foot units",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 6,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.first && indexof(['China', 'Hong Kong'], datum.name) < 0"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "dy": -12,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "start"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.first && indexof(['China', 'Hong Kong'], datum.name) >= 0"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "dy": 13,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "start"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last"
+              },
+              {
+                "calculate": "datum.yr + 3",
+                "as": "yr"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "opacity": 0,
+              "tooltip": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vietnam-morocco-hong-kong",
+      "title": "Container traffic has grown about fourfold in Vietnam and Morocco since 2010, while Hong Kong's is down 42%",
+      "description": "Containers loaded or unloaded at ports each year, in 20-foot units. Vietnam passed Hong Kong in 2021.",
+      "resources": [
+        "by-country"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "filter": "indexof(['VNM','HKG','MAR'], datum.country_code) >= 0 && isValid(datum.teu)"
+          },
+          {
+            "calculate": "toNumber(datum.teu) / 1e6",
+            "as": "m"
+          },
+          {
+            "calculate": "datum.country",
+            "as": "name"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              },
+              {
+                "op": "min",
+                "field": "yr",
+                "as": "first"
+              }
+            ],
+            "groupby": [
+              "name"
+            ]
+          },
+          {
+            "calculate": "datum.name + ' ' + format(datum.m, '.1f')",
+            "as": "label"
+          },
+          {
+            "calculate": "format(datum.m, '.1f')",
+            "as": "start"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "scale": {
+              "nice": false
+            },
+            "axis": {
+              "title": "Year",
+              "format": "d",
+              "values": [
+                2010,
+                2012,
+                2014,
+                2016,
+                2018,
+                2020,
+                2022,
+                2024
+              ],
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "m",
+            "type": "quantitative",
+            "scale": {
+              "domainMin": 0,
+              "domainMax": 27,
+              "nice": false
+            },
+            "axis": {
+              "title": "Containers handled (millions of 20-foot units)",
+              "values": [
+                0,
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          },
+          "color": {
+            "field": "name",
+            "type": "nominal",
+            "legend": null,
+            "scale": {
+              "domain": [
+                "Vietnam",
+                "Hong Kong",
+                "Morocco"
+              ],
+              "range": [
+                "#111827",
+                "#8b929d",
+                "#2563eb"
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.4
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "name",
+                  "title": "Ports of"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "m",
+                  "title": "Millions of 20-foot units",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 6,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.first && indexof(['China', 'Hong Kong'], datum.name) < 0"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "dy": -12,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "start"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.first && indexof(['China', 'Hong Kong'], datum.name) >= 0"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "dy": 13,
+              "fontWeight": 600
+            },
+            "encoding": {
+              "text": {
+                "field": "start"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last"
+              },
+              {
+                "calculate": "datum.yr + 2",
+                "as": "yr"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "opacity": 0,
+              "tooltip": false
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -9,7 +9,7 @@
 name: update
 on:
   schedule:
-    - cron: "37 6 19 * *"   # monthly, 19th 06:37 UTC; UNCTAD adds a year each February or March
+    - cron: "37 6 19 * *"   # monthly, 19th 06:37 UTC; UNCTAD adds a year each spring
   workflow_dispatch:
 permissions:
   contents: write

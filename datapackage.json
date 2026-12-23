@@ -1,7 +1,7 @@
 {
   "name": "container-port-traffic",
   "title": "Container Port Traffic by Country since 2010",
-  "description": "China's ports handled the equivalent of 300 million 20-foot containers in 2024, more than all the ports of Europe and the Americas combined. Shipping containers moved through the ports of 135 countries and territories each year since 2010.",
+  "description": "China's ports handled the equivalent of 300 million 20-foot containers in 2024, more than all the ports of Europe and the Americas combined. Shipping containers moved through the ports of 135 countries and territories since 2010, with yearly totals for the world and its regions.",
   "keywords": [
     "container port traffic by country",
     "container port throughput",
@@ -169,7 +169,7 @@
   "views": [
     {
       "name": "china-europe-americas",
-      "title": "China's ports passed Europe and the Americas combined in 2017 and were 50 million containers ahead by 2024",
+      "title": "China's ports passed Europe and the Americas combined in 2017 and were 50 million 20-foot units ahead by 2024",
       "description": "Containers loaded or unloaded at ports each year, in 20-foot units. China excludes Hong Kong and Taiwan.",
       "resources": [
         "world-and-regions"

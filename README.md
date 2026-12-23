@@ -27,4 +27,4 @@ UN Trade and Development (UNCTAD) Data Hub, [Container port throughput, annual](
 
 ## Upkeep
 
-Updated once a year, in spring, and checked monthly. Changes that pass a data check are published. The figures above are from the April 2026 release.
+Updated annually, in spring, and checked monthly. Changes that pass a data check are published. The figures above are from the April 2026 release.

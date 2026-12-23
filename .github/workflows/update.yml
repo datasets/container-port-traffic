@@ -13,7 +13,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  issues: write
 concurrency:
   group: update
   cancel-in-progress: false
@@ -28,9 +27,7 @@ jobs:
       - name: Fetch and build
         run: python3 scripts/build.py
       - uses: datasets/datapressr/.github/actions/data-gate@main
-      - name: Commit and push; flag the quoted figures for an agent
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit and push
         run: |
           set -euo pipefail
           if git diff --quiet -- data/; then echo "Data unchanged"; exit 0; fi
@@ -39,6 +36,3 @@ jobs:
           git add data/ archive/US_ContPortThroughput.7z archive/sources.json
           git commit -m "Update data"
           git push
-          if [ "$(gh issue list --state open --search 'in:title quoted figures' --json number -q length)" = 0 ]; then
-            gh issue create --title "Data refreshed: update the quoted figures" --body "New UNCTAD figures passed the data gate and are on main. For an agent: update the figures in README.md and the datapackage.json description and chart titles, then close this issue."
-          fi
